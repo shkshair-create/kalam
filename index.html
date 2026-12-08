@@ -142,8 +142,11 @@ function resolveTypography(scenes,premium){
  const mood=[premium?.group,premium?.mood,...scenes.map(s=>s.theme),/\[typography:\s*lyric\s*\]/i.test(editor.value)?'lyric':''].join(' ').toLowerCase();
  const family=/neon|lyric/.test(mood)?'neon':/gold|islamic|bayan|nasheed/.test(mood)?'islamic':/retro|vhs/.test(mood)?'retro':/minimal|clean/.test(mood)?'minimal':/elegant|cinema/.test(mood)?'elegant':/hype|hook/.test(mood)?'hype':'bold';
  const pool=typography.filter(t=>t.v===family),used=new Set(),motions=new Set();let previous=null;
- for(const s of scenes){if(!s.text)continue;if(s.explicitType||s.explicitStyle){previous=s.type||{motion:s.style};continue}
-  const fits=t=>t.name!==previous?.name&&t.motion!==previous?.motion&&t.look!==previous?.look;
+ const captions=scenes.filter(s=>s.text);
+ for(const [i,s] of captions.entries()){
+  if(s.explicitType||s.explicitStyle){previous=s.type||{motion:s.style};continue}
+  const next=captions[i+1],neighbor=next?.explicitType?next.type:next?.explicitStyle?{motion:next.style}:null;
+  const fits=t=>[previous,neighbor].every(n=>t.name!==n?.name&&t.motion!==n?.motion&&t.look!==n?.look);
   let t=pool.find(t=>!used.has(t.name)&&!motions.has(t.motion)&&fits(t));if(!t){motions.clear();t=pool.find(t=>!used.has(t.name)&&fits(t))}if(!t){used.clear();t=pool.find(fits)}if(t){used.add(t.name);motions.add(t.motion);s.type=t;s.autoType=true;previous=t}
  }
 }
